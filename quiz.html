@@ -1,512 +1,497 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta charset="utf-8" />
-  <meta name="description" content="Answer a few quick questions so Meterbolic can personalise your metabolic test recommendation.">
-  <title>Get Started – Meterbolic Metabolic Quiz</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8" />
+    <meta name="description" content="Answer a few quick questions so Meterbolic can personalise your metabolic test recommendation.">
+    <title>Get Started – Meterbolic Metabolic Quiz</title>
 
-  <!-- Same fonts + styles as checkout -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Lexend:wght@400;500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/checkout.css">
-  <link rel="stylesheet" href="css/navbar-footer.css">
-  <link rel="stylesheet" href="css/navbar-footer-responsive.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Lexend:wght@400;500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 
-  <style>
-    body {
-      background-color: #f3f4f6;
-      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: #111827;
-    }
+    <!-- Reuse checkout styling so it looks identical -->
+    <link rel="stylesheet" href="css/checkout.css">
+    <link rel="stylesheet" href="css/navbar-footer.css">
+    <link rel="stylesheet" href="css/navbar-footer-responsive.css">
 
-    .quiz-main {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 40px 16px;
-    }
-
-    .quiz-container {
-      width: 100%;
-      max-width: 720px;
-      background: #ffffff;
-      border-radius: 18px;
-      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.14);
-      padding: 28px 22px 24px;
-    }
-
-    @media (min-width: 768px) {
-      .quiz-container {
-        padding: 32px 32px 28px;
+    <style>
+      body {
+        background-color: #f3f4f6;
+        font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #111827;
       }
-    }
 
-    .quiz-header {
-      margin-bottom: 16px;
-    }
+      .quiz-progress {
+        font-size: 0.8rem;
+        color: #6b7280;
+        margin-bottom: 14px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
 
-    .quiz-eyebrow {
-      font-size: 0.8rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #6b7280;
-      margin-bottom: 4px;
-    }
+      .quiz-progress-bar {
+        position: relative;
+        flex: 1;
+        height: 6px;
+        background: #e5e7eb;
+        border-radius: 999px;
+        overflow: hidden;
+      }
 
-    .quiz-title {
-      font-size: 1.6rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
+      .quiz-progress-fill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 0%;
+        background: linear-gradient(90deg, #111827, #4b5563);
+        transition: width 0.25s ease-out;
+      }
 
-    .quiz-subtitle {
-      font-size: 0.95rem;
-      color: #6b7280;
-    }
+      .quiz-step {
+        display: none;
+        animation: fadeIn 0.2s ease-out;
+      }
 
-    .quiz-progress {
-      font-size: 0.8rem;
-      color: #6b7280;
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
+      .quiz-step.active {
+        display: block;
+      }
 
-    .quiz-progress-bar {
-      position: relative;
-      flex: 1;
-      height: 6px;
-      background: #e5e7eb;
-      border-radius: 999px;
-      overflow: hidden;
-    }
+      .quiz-step h2 {
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin-bottom: 6px;
+      }
 
-    .quiz-progress-fill {
-      position: absolute;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: 0%;
-      background: linear-gradient(90deg, #111827, #4b5563);
-      transition: width 0.25s ease-out;
-    }
+      .quiz-step p {
+        font-size: 0.9rem;
+        color: #6b7280;
+        margin-bottom: 8px;
+      }
 
-    .quiz-step {
-      display: none;
-      animation: fadeIn 0.2s ease-out;
-    }
+      .quiz-field {
+        margin-top: 10px;
+      }
 
-    .quiz-step.active {
-      display: block;
-    }
+      .quiz-field label {
+        font-size: 0.9rem;
+        display: block;
+        margin-bottom: 6px;
+      }
 
-    .quiz-step h2 {
-      font-size: 1.25rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
+      .quiz-input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 999px;
+        border: 1px solid #d1d5db;
+        font-size: 0.95rem;
+        outline: none;
+      }
 
-    .quiz-step p {
-      font-size: 0.9rem;
-      color: #6b7280;
-      margin-bottom: 10px;
-    }
+      .quiz-input:focus {
+        border-color: #111827;
+        box-shadow: 0 0 0 1px #1118271a;
+      }
 
-    .quiz-field {
-      margin-top: 10px;
-    }
+      .quiz-options {
+        display: grid;
+        gap: 8px;
+        margin-top: 10px;
+      }
 
-    .quiz-field label {
-      font-size: 0.9rem;
-      display: block;
-      margin-bottom: 6px;
-    }
+      .quiz-option {
+        position: relative;
+      }
 
-    .quiz-input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 999px;
-      border: 1px solid #d1d5db;
-      font-size: 0.95rem;
-      outline: none;
-    }
+      .quiz-option input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
 
-    .quiz-input:focus {
-      border-color: #111827;
-      box-shadow: 0 0 0 1px #1118271a;
-    }
+      .quiz-option span {
+        display: block;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid #d1d5db;
+        font-size: 0.9rem;
+        cursor: pointer;
+        background: #ffffff;
+        transition: all 0.16s ease-out;
+      }
 
-    .quiz-options {
-      display: grid;
-      gap: 8px;
-      margin-top: 12px;
-    }
+      .quiz-option input:checked + span {
+        border-color: #111827;
+        background: #111827;
+        color: #ffffff;
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.22);
+      }
 
-    .quiz-option {
-      position: relative;
-    }
+      .quiz-option input[type="checkbox"]:checked + span::after {
+        content: "✓";
+        float: right;
+        font-size: 0.8rem;
+        opacity: 0.9;
+      }
 
-    .quiz-option input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
+      .quiz-buttons {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 22px;
+        gap: 8px;
+      }
 
-    .quiz-option span {
-      display: block;
-      padding: 10px 14px;
-      border-radius: 999px;
-      border: 1px solid #d1d5db;
-      font-size: 0.9rem;
-      cursor: pointer;
-      background: #ffffff;
-      transition: all 0.16s ease-out;
-    }
+      #quiz-thankyou {
+        display: none;
+        margin-top: 10px;
+      }
 
-    .quiz-option input:checked + span {
-      border-color: #111827;
-      background: #111827;
-      color: #ffffff;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.22);
-    }
+      #quiz-thankyou h2 {
+        font-size: 1.3rem;
+        margin-bottom: 8px;
+      }
 
-    .quiz-option input[type="checkbox"]:checked + span::after {
-      content: "✓";
-      float: right;
-      font-size: 0.8rem;
-      opacity: 0.9;
-    }
+      #quiz-thankyou p {
+        font-size: 0.95rem;
+        color: #6b7280;
+        margin-bottom: 6px;
+      }
 
-    .quiz-buttons {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 22px;
-      gap: 8px;
-    }
+      .quiz-note {
+        font-size: 0.8rem;
+        color: #9ca3af;
+        margin-top: 6px;
+      }
 
-    .quiz-buttons button {
-      flex: 1;
-      padding: 10px 16px;
-      border-radius: 999px;
-      border: none;
-      font-size: 0.95rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease-out;
-    }
+      .quiz-link-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: #111827;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 0.95rem;
+        margin-top: 12px;
+      }
 
-    .btn-primary {
-      background: #111827;
-      color: #ffffff;
-    }
+      .quiz-link-button:hover {
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.32);
+      }
 
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.32);
-    }
-
-    .btn-secondary {
-      background: #e5e7eb;
-      color: #111827;
-    }
-
-    .btn-secondary:hover {
-      background: #d1d5db;
-    }
-
-    #quiz-thankyou {
-      display: none;
-    }
-
-    #quiz-thankyou h2 {
-      font-size: 1.4rem;
-      margin-bottom: 8px;
-    }
-
-    #quiz-thankyou p {
-      font-size: 0.95rem;
-      color: #6b7280;
-      margin-bottom: 6px;
-    }
-
-    .quiz-note {
-      font-size: 0.8rem;
-      color: #9ca3af;
-      margin-top: 6px;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    </style>
 </head>
 <body>
-  <!-- You can include your navbar here if it's a shared include -->
-  <main class="quiz-main">
-    <div class="quiz-container">
-      <div class="quiz-header">
-        <div class="quiz-eyebrow">Meterbolic</div>
-        <div class="quiz-title">Let’s personalise your test</div>
-        <div class="quiz-subtitle">Answer a few quick questions so we can recommend the right kit and collection method.</div>
+
+<main class="checkout-main">
+  <div class="checkout-container">
+    <!-- LEFT: quiz content (reusing checkout-left card look) -->
+    <div class="checkout-left">
+      <div class="checkout-step active" id="quiz-wrapper">
+        <h1 class="checkout-title">Let’s personalise your test</h1>
+        <p class="checkout-subtitle" style="margin-bottom:10px; color:#6b7280; font-size:0.95rem;">
+          Answer a few quick questions so we can recommend the right Meterbolic kit and collection method.
+        </p>
+
+        <div class="quiz-progress">
+          <span id="quiz-progress-text">Step 1 of 16</span>
+          <div class="quiz-progress-bar">
+            <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+          </div>
+        </div>
+
+        <form id="meterbolic-quiz-form">
+          <!-- STEP 1: Email + name -->
+          <div class="quiz-step active" data-step="1">
+            <h2>Where should we send your personalised results?</h2>
+            <p>You’ll get a short summary and next steps based on your answers.</p>
+            <div class="quiz-field">
+              <label>Email</label>
+              <input class="quiz-input" type="email" name="email" required />
+            </div>
+            <div class="quiz-field">
+              <label>First name</label>
+              <input class="quiz-input" type="text" name="first_name" required />
+            </div>
+            <p class="quiz-note">We’ll never share your details with third parties.</p>
+          </div>
+
+          <!-- STEP 2: Sex -->
+          <div class="quiz-step" data-step="2">
+            <h2>What is your biological sex?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option">
+                <input type="radio" name="sex" value="female" required />
+                <span>Female</span>
+              </label>
+              <label class="quiz-option">
+                <input type="radio" name="sex" value="male" required />
+                <span>Male</span>
+              </label>
+              <label class="quiz-option">
+                <input type="radio" name="sex" value="prefer_not" required />
+                <span>Prefer not to say</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- STEP 3: Hormone stage (female only) -->
+          <div class="quiz-step" data-step="3" id="hormone-step">
+            <h2>Which best describes your current cycle or hormonal pattern?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option">
+                <input type="radio" name="hormone_stage" value="regular" />
+                <span>Regular cycles</span>
+              </label>
+              <label class="quiz-option">
+                <input type="radio" name="hormone_stage" value="irregular" />
+                <span>Irregular cycles</span>
+              </label>
+              <label class="quiz-option">
+                <input type="radio" name="hormone_stage" value="perimenopause" />
+                <span>Perimenopause</span>
+              </label>
+              <label class="quiz-option">
+                <input type="radio" name="hormone_stage" value="postmenopause" />
+                <span>Post-menopause</span>
+              </label>
+              <label class="quiz-option">
+                <input type="radio" name="hormone_stage" value="pcos" />
+                <span>PCOS</span>
+              </label>
+              <label class="quiz-option">
+                <input type="radio" name="hormone_stage" value="prefer_not" />
+                <span>Prefer not to say</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- STEP 4: Main goal -->
+          <div class="quiz-step" data-step="4">
+            <h2>What would you most like to improve right now?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option"><input type="radio" name="primary_goal" value="weight" required /><span>Weight</span></label>
+              <label class="quiz-option"><input type="radio" name="primary_goal" value="energy" required /><span>Energy</span></label>
+              <label class="quiz-option"><input type="radio" name="primary_goal" value="hormones" required /><span>Hormones</span></label>
+              <label class="quiz-option"><input type="radio" name="primary_goal" value="gut" required /><span>Gut health</span></label>
+              <label class="quiz-option"><input type="radio" name="primary_goal" value="stress_sleep" required /><span>Stress / sleep</span></label>
+              <label class="quiz-option"><input type="radio" name="primary_goal" value="clarity" required /><span>Clarity — I’m not sure</span></label>
+            </div>
+          </div>
+
+          <!-- STEP 5: Symptoms -->
+          <div class="quiz-step" data-step="5">
+            <h2>Which of these do you experience most often?</h2>
+            <p>You can choose one or two.</p>
+            <div class="quiz-options">
+              <label class="quiz-option"><input type="checkbox" name="symptoms" value="cravings" /><span>Cravings</span></label>
+              <label class="quiz-option"><input type="checkbox" name="symptoms" value="crashes" /><span>Afternoon crashes</span></label>
+              <label class="quiz-option"><input type="checkbox" name="symptoms" value="bloating" /><span>Bloating</span></label>
+              <label class="quiz-option"><input type="checkbox" name="symptoms" value="low_mood" /><span>Low mood or anxiety</span></label>
+              <label class="quiz-option"><input type="checkbox" name="symptoms" value="irregular_cycles" /><span>Irregular cycles</span></label>
+              <label class="quiz-option"><input type="checkbox" name="symptoms" value="fatigue" /><span>Fatigue</span></label>
+            </div>
+          </div>
+
+          <!-- STEP 6: Eating pattern -->
+          <div class="quiz-step" data-step="6">
+            <h2>What best describes how you eat?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option"><input type="radio" name="eating_pattern" value="structured" required /><span>Structured meals</span></label>
+              <label class="quiz-option"><input type="radio" name="eating_pattern" value="grazing" required /><span>Grazing through the day</span></label>
+              <label class="quiz-option"><input type="radio" name="eating_pattern" value="stress_eating" required /><span>Stress/emotional eating</span></label>
+              <label class="quiz-option"><input type="radio" name="eating_pattern" value="evening_snacking" required /><span>Evening snacking</span></label>
+              <label class="quiz-option"><input type="radio" name="eating_pattern" value="skipping_breakfast" required /><span>Skipping breakfast</span></label>
+              <label class="quiz-option"><input type="radio" name="eating_pattern" value="not_sure" required /><span>Not sure</span></label>
+            </div>
+          </div>
+
+          <!-- STEP 7: Blood collection preference -->
+          <div class="quiz-step" data-step="7">
+            <h2>How would you prefer to give blood?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option">
+                <input type="radio" name="collection_preference" value="finger-prick" required />
+                <span>Finger prick – small sample from your fingertip</span>
+              </label>
+              <label class="quiz-option">
+                <input type="radio" name="collection_preference" value="tasso" required />
+                <span>Tasso – device on the upper arm that collects blood for you</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- STEP 8: Persona statement -->
+          <div class="quiz-step" data-step="8">
+            <h2>Which statement feels most like you?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option"><input type="radio" name="persona_statement" value="clarity" required /><span>I need clarity — mixed information confuses me.</span></label>
+              <label class="quiz-option"><input type="radio" name="persona_statement" value="overwhelmed" required /><span>I feel overwhelmed and want simple steps.</span></label>
+              <label class="quiz-option"><input type="radio" name="persona_statement" value="science" required /><span>I like understanding the science behind things.</span></label>
+              <label class="quiz-option"><input type="radio" name="persona_statement" value="results" required /><span>I want visible results quickly.</span></label>
+              <label class="quiz-option"><input type="radio" name="persona_statement" value="hormonal" required /><span>My hormones feel all over the place.</span></label>
+            </div>
+          </div>
+
+          <!-- STEP 9: Motivation -->
+          <div class="quiz-step" data-step="9">
+            <h2>What would improving your metabolism help you achieve?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option"><input type="radio" name="motivation" value="confidence" required /><span>Confidence</span></label>
+              <label class="quiz-option"><input type="radio" name="motivation" value="energy" required /><span>Better daily energy</span></label>
+              <label class="quiz-option"><input type="radio" name="motivation" value="stress_relief" required /><span>Stress relief</span></label>
+              <label class="quiz-option"><input type="radio" name="motivation" value="productivity" required /><span>Better productivity</span></label>
+              <label class="quiz-option"><input type="radio" name="motivation" value="hormonal_balance" required /><span>Hormonal balance</span></label>
+              <label class="quiz-option"><input type="radio" name="motivation" value="longevity" required /><span>Longevity</span></label>
+            </div>
+          </div>
+
+          <!-- STEP 10: Severity -->
+          <div class="quiz-step" data-step="10">
+            <h2>How much is this affecting how you feel day to day?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option"><input type="radio" name="severity" value="little" required /><span>A little</span></label>
+              <label class="quiz-option"><input type="radio" name="severity" value="fair_amount" required /><span>A fair amount</span></label>
+              <label class="quiz-option"><input type="radio" name="severity" value="quite_a_lot" required /><span>Quite a lot</span></label>
+              <label class="quiz-option"><input type="radio" name="severity" value="really_impacting" required /><span>It’s really impacting me</span></label>
+            </div>
+          </div>
+
+          <!-- STEP 11: Emotional context -->
+          <div class="quiz-step" data-step="11">
+            <h2>Which of these feels closest to your situation right now?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option"><input type="radio" name="emotional_context" value="stuck" required /><span>I feel stuck and need direction.</span></label>
+              <label class="quiz-option"><input type="radio" name="emotional_context" value="something_off" required /><span>I know something is off.</span></label>
+              <label class="quiz-option"><input type="radio" name="emotional_context" value="feel_myself" required /><span>I want to feel like myself again.</span></label>
+              <label class="quiz-option"><input type="radio" name="emotional_context" value="avoid_future" required /><span>I want to avoid future problems.</span></label>
+              <label class="quiz-option"><input type="radio" name="emotional_context" value="look_feel_better" required /><span>I want to look and feel better.</span></label>
+            </div>
+          </div>
+
+          <!-- STEP 12: Symptom timing -->
+          <div class="quiz-step" data-step="12">
+            <h2>When do your symptoms or energy dips usually feel worst?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option"><input type="radio" name="symptom_timing" value="morning" required /><span>Morning</span></label>
+              <label class="quiz-option"><input type="radio" name="symptom_timing" value="afternoon" required /><span>Afternoon</span></label>
+              <label class="quiz-option"><input type="radio" name="symptom_timing" value="evening" required /><span>Evening</span></label>
+              <label class="quiz-option"><input type="radio" name="symptom_timing" value="late_night" required /><span>Late night</span></label>
+              <label class="quiz-option"><input type="radio" name="symptom_timing" value="varies" required /><span>It varies</span></label>
+            </div>
+          </div>
+
+          <!-- STEP 13: Obstacle -->
+          <div class="quiz-step" data-step="13">
+            <h2>What tends to get in the way for you the most?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option"><input type="radio" name="obstacle" value="stress" required /><span>Stress</span></label>
+              <label class="quiz-option"><input type="radio" name="obstacle" value="time" required /><span>Time</span></label>
+              <label class="quiz-option"><input type="radio" name="obstacle" value="overwhelm" required /><span>Feeling overwhelmed</span></label>
+              <label class="quiz-option"><input type="radio" name="obstacle" value="lack_direction" required /><span>Lack of direction</span></label>
+              <label class="quiz-option"><input type="radio" name="obstacle" value="low_energy" required /><span>Low energy</span></label>
+              <label class="quiz-option"><input type="radio" name="obstacle" value="tried_alot" required /><span>I’ve tried so much already</span></label>
+            </div>
+          </div>
+
+          <!-- STEP 14: Detail level -->
+          <div class="quiz-step" data-step="14">
+            <h2>How detailed would you like your insights to be?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option"><input type="radio" name="detail_level" value="simple" required /><span>Simple overview</span></label>
+              <label class="quiz-option"><input type="radio" name="detail_level" value="clear" required /><span>Clear explanation</span></label>
+              <label class="quiz-option"><input type="radio" name="detail_level" value="deep" required /><span>Deep science</span></label>
+              <label class="quiz-option"><input type="radio" name="detail_level" value="full" required /><span>Full breakdown of everything</span></label>
+            </div>
+          </div>
+
+          <!-- STEP 15: Guidance style -->
+          <div class="quiz-step" data-step="15">
+            <h2>When it comes to guidance, what tends to click best for you?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option"><input type="radio" name="guidance_style" value="quick_steps" required /><span>Quick, simple steps</span></label>
+              <label class="quiz-option"><input type="radio" name="guidance_style" value="calm_reassuring" required /><span>Calm, reassuring support</span></label>
+              <label class="quiz-option"><input type="radio" name="guidance_style" value="science_detail" required /><span>Clear science explanations</span></label>
+              <label class="quiz-option"><input type="radio" name="guidance_style" value="visual" required /><span>Visual guides or diagrams</span></label>
+              <label class="quiz-option"><input type="radio" name="guidance_style" value="motivational" required /><span>Motivational boosts</span></label>
+            </div>
+          </div>
+
+          <!-- STEP 16: Readiness -->
+          <div class="quiz-step" data-step="16">
+            <h2>How soon would personalised results be helpful for you?</h2>
+            <div class="quiz-options">
+              <label class="quiz-option"><input type="radio" name="readiness" value="this_week" required /><span>This week</span></label>
+              <label class="quiz-option"><input type="radio" name="readiness" value="this_month" required /><span>This month</span></label>
+              <label class="quiz-option"><input type="radio" name="readiness" value="later" required /><span>Later</span></label>
+              <label class="quiz-option"><input type="radio" name="readiness" value="exploring" required /><span>I’m just exploring</span></label>
+            </div>
+          </div>
+
+          <div class="checkout-buttons quiz-buttons">
+            <button type="button" class="btn-back" id="quiz-prev">Back</button>
+            <button type="button" class="btn-next" id="quiz-next">Next</button>
+          </div>
+        </form>
+
+        <div id="quiz-thankyou">
+          <h2>We’ve analysed your answers</h2>
+          <p>We’ve matched you to a starting test and collection method. You’ll get your personalised summary by email.</p>
+          <a id="quiz-checkout-link" href="checkout.html" class="quiz-link-button">
+            Continue to checkout
+          </a>
+        </div>
       </div>
 
-      <div class="quiz-progress">
-        <span id="quiz-progress-text">Step 1 of 16</span>
-        <div class="quiz-progress-bar">
-          <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
-        </div>
-      </div>
-
-      <form id="meterbolic-quiz-form">
-        <!-- STEP 1: Email + name -->
-        <div class="quiz-step active" data-step="1">
-          <h2>Where should we send your personalised results?</h2>
-          <p>You’ll get a short summary and next steps based on your answers.</p>
-          <div class="quiz-field">
-            <label>Email</label>
-            <input class="quiz-input" type="email" name="email" required />
-          </div>
-          <div class="quiz-field">
-            <label>First name</label>
-            <input class="quiz-input" type="text" name="first_name" required />
-          </div>
-          <p class="quiz-note">We’ll never share your details with third parties.</p>
-        </div>
-
-        <!-- STEP 2: Sex -->
-        <div class="quiz-step" data-step="2">
-          <h2>What is your biological sex?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option">
-              <input type="radio" name="sex" value="female" required />
-              <span>Female</span>
-            </label>
-            <label class="quiz-option">
-              <input type="radio" name="sex" value="male" required />
-              <span>Male</span>
-            </label>
-            <label class="quiz-option">
-              <input type="radio" name="sex" value="prefer_not" required />
-              <span>Prefer not to say</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- STEP 3: Hormone stage (female only) -->
-        <div class="quiz-step" data-step="3" id="hormone-step">
-          <h2>Which best describes your current cycle or hormonal pattern?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option">
-              <input type="radio" name="hormone_stage" value="regular" />
-              <span>Regular cycles</span>
-            </label>
-            <label class="quiz-option">
-              <input type="radio" name="hormone_stage" value="irregular" />
-              <span>Irregular cycles</span>
-            </label>
-            <label class="quiz-option">
-              <input type="radio" name="hormone_stage" value="perimenopause" />
-              <span>Perimenopause</span>
-            </label>
-            <label class="quiz-option">
-              <input type="radio" name="hormone_stage" value="postmenopause" />
-              <span>Post-menopause</span>
-            </label>
-            <label class="quiz-option">
-              <input type="radio" name="hormone_stage" value="pcos" />
-              <span>PCOS</span>
-            </label>
-            <label class="quiz-option">
-              <input type="radio" name="hormone_stage" value="prefer_not" />
-              <span>Prefer not to say</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- STEP 4: Main focus -->
-        <div class="quiz-step" data-step="4">
-          <h2>What would you most like to improve right now?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option"><input type="radio" name="primary_goal" value="weight" required /><span>Weight</span></label>
-            <label class="quiz-option"><input type="radio" name="primary_goal" value="energy" required /><span>Energy</span></label>
-            <label class="quiz-option"><input type="radio" name="primary_goal" value="hormones" required /><span>Hormones</span></label>
-            <label class="quiz-option"><input type="radio" name="primary_goal" value="gut" required /><span>Gut health</span></label>
-            <label class="quiz-option"><input type="radio" name="primary_goal" value="stress_sleep" required /><span>Stress / sleep</span></label>
-            <label class="quiz-option"><input type="radio" name="primary_goal" value="clarity" required /><span>Clarity — I’m not sure</span></label>
-          </div>
-        </div>
-
-        <!-- STEP 5: Symptoms -->
-        <div class="quiz-step" data-step="5">
-          <h2>Which of these do you experience most often?</h2>
-          <p>You can choose one or two.</p>
-          <div class="quiz-options">
-            <label class="quiz-option"><input type="checkbox" name="symptoms" value="cravings" /><span>Cravings</span></label>
-            <label class="quiz-option"><input type="checkbox" name="symptoms" value="crashes" /><span>Afternoon crashes</span></label>
-            <label class="quiz-option"><input type="checkbox" name="symptoms" value="bloating" /><span>Bloating</span></label>
-            <label class="quiz-option"><input type="checkbox" name="symptoms" value="low_mood" /><span>Low mood or anxiety</span></label>
-            <label class="quiz-option"><input type="checkbox" name="symptoms" value="irregular_cycles" /><span>Irregular cycles</span></label>
-            <label class="quiz-option"><input type="checkbox" name="symptoms" value="fatigue" /><span>Fatigue</span></label>
-          </div>
-        </div>
-
-        <!-- STEP 6: Eating pattern -->
-        <div class="quiz-step" data-step="6">
-          <h2>What best describes how you eat?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option"><input type="radio" name="eating_pattern" value="structured" required /><span>Structured meals</span></label>
-            <label class="quiz-option"><input type="radio" name="eating_pattern" value="grazing" required /><span>Grazing through the day</span></label>
-            <label class="quiz-option"><input type="radio" name="eating_pattern" value="stress_eating" required /><span>Stress/emotional eating</span></label>
-            <label class="quiz-option"><input type="radio" name="eating_pattern" value="evening_snacking" required /><span>Evening snacking</span></label>
-            <label class="quiz-option"><input type="radio" name="eating_pattern" value="skipping_breakfast" required /><span>Skipping breakfast</span></label>
-            <label class="quiz-option"><input type="radio" name="eating_pattern" value="not_sure" required /><span>Not sure</span></label>
-          </div>
-        </div>
-
-        <!-- STEP 7: Collection preference (finger vs tasso) -->
-        <div class="quiz-step" data-step="7">
-          <h2>How would you prefer to give blood?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option">
-              <input type="radio" name="collection_preference" value="finger-prick" required />
-              <span>Finger prick – small sample from your fingertip</span>
-            </label>
-            <label class="quiz-option">
-              <input type="radio" name="collection_preference" value="tasso" required />
-              <span>Tasso – device on the upper arm that collects blood for you</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- STEP 8: Persona statement -->
-        <div class="quiz-step" data-step="8">
-          <h2>Which statement feels most like you?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option"><input type="radio" name="persona_statement" value="clarity" required /><span>I need clarity — mixed information confuses me.</span></label>
-            <label class="quiz-option"><input type="radio" name="persona_statement" value="overwhelmed" required /><span>I feel overwhelmed and want simple steps.</span></label>
-            <label class="quiz-option"><input type="radio" name="persona_statement" value="science" required /><span>I like understanding the science behind things.</span></label>
-            <label class="quiz-option"><input type="radio" name="persona_statement" value="results" required /><span>I want visible results quickly.</span></label>
-            <label class="quiz-option"><input type="radio" name="persona_statement" value="hormonal" required /><span>My hormones feel all over the place.</span></label>
-          </div>
-        </div>
-
-        <!-- STEP 9: Motivation -->
-        <div class="quiz-step" data-step="9">
-          <h2>What would improving your metabolism help you achieve?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option"><input type="radio" name="motivation" value="confidence" required /><span>Confidence</span></label>
-            <label class="quiz-option"><input type="radio" name="motivation" value="energy" required /><span>Better daily energy</span></label>
-            <label class="quiz-option"><input type="radio" name="motivation" value="stress_relief" required /><span>Stress relief</span></label>
-            <label class="quiz-option"><input type="radio" name="motivation" value="productivity" required /><span>Better productivity</span></label>
-            <label class="quiz-option"><input type="radio" name="motivation" value="hormonal_balance" required /><span>Hormonal balance</span></label>
-            <label class="quiz-option"><input type="radio" name="motivation" value="longevity" required /><span>Longevity</span></label>
-          </div>
-        </div>
-
-        <!-- STEP 10: Severity -->
-        <div class="quiz-step" data-step="10">
-          <h2>How much is this affecting how you feel day-to-day?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option"><input type="radio" name="severity" value="little" required /><span>A little</span></label>
-            <label class="quiz-option"><input type="radio" name="severity" value="fair_amount" required /><span>A fair amount</span></label>
-            <label class="quiz-option"><input type="radio" name="severity" value="quite_a_lot" required /><span>Quite a lot</span></label>
-            <label class="quiz-option"><input type="radio" name="severity" value="really_impacting" required /><span>It’s really impacting me</span></label>
-          </div>
-        </div>
-
-        <!-- STEP 11: Emotional context -->
-        <div class="quiz-step" data-step="11">
-          <h2>Which of these feels closest to your situation right now?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option"><input type="radio" name="emotional_context" value="stuck" required /><span>I feel stuck and need direction.</span></label>
-            <label class="quiz-option"><input type="radio" name="emotional_context" value="something_off" required /><span>I know something is off.</span></label>
-            <label class="quiz-option"><input type="radio" name="emotional_context" value="feel_myself" required /><span>I want to feel like myself again.</span></label>
-            <label class="quiz-option"><input type="radio" name="emotional_context" value="avoid_future" required /><span>I want to avoid future problems.</span></label>
-            <label class="quiz-option"><input type="radio" name="emotional_context" value="look_feel_better" required /><span>I want to look and feel better.</span></label>
-          </div>
-        </div>
-
-        <!-- STEP 12: Symptom timing -->
-        <div class="quiz-step" data-step="12">
-          <h2>When do your symptoms or energy dips usually feel worst?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option"><input type="radio" name="symptom_timing" value="morning" required /><span>Morning</span></label>
-            <label class="quiz-option"><input type="radio" name="symptom_timing" value="afternoon" required /><span>Afternoon</span></label>
-            <label class="quiz-option"><input type="radio" name="symptom_timing" value="evening" required /><span>Evening</span></label>
-            <label class="quiz-option"><input type="radio" name="symptom_timing" value="late_night" required /><span>Late night</span></label>
-            <label class="quiz-option"><input type="radio" name="symptom_timing" value="varies" required /><span>It varies</span></label>
-          </div>
-        </div>
-
-        <!-- STEP 13: Obstacle -->
-        <div class="quiz-step" data-step="13">
-          <h2>What tends to get in the way for you the most?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option"><input type="radio" name="obstacle" value="stress" required /><span>Stress</span></label>
-            <label class="quiz-option"><input type="radio" name="obstacle" value="time" required /><span>Time</span></label>
-            <label class="quiz-option"><input type="radio" name="obstacle" value="overwhelm" required /><span>Feeling overwhelmed</span></label>
-            <label class="quiz-option"><input type="radio" name="obstacle" value="lack_direction" required /><span>Lack of direction</span></label>
-            <label class="quiz-option"><input type="radio" name="obstacle" value="low_energy" required /><span>Low energy</span></label>
-            <label class="quiz-option"><input type="radio" name="obstacle" value="tried_alot" required /><span>I’ve tried so much already</span></label>
-          </div>
-        </div>
-
-        <!-- STEP 14: Detail level -->
-        <div class="quiz-step" data-step="14">
-          <h2>How detailed would you like your insights to be?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option"><input type="radio" name="detail_level" value="simple" required /><span>Simple overview</span></label>
-            <label class="quiz-option"><input type="radio" name="detail_level" value="clear" required /><span>Clear explanation</span></label>
-            <label class="quiz-option"><input type="radio" name="detail_level" value="deep" required /><span>Deep science</span></label>
-            <label class="quiz-option"><input type="radio" name="detail_level" value="full" required /><span>Full breakdown of everything</span></label>
-          </div>
-        </div>
-
-        <!-- STEP 15: Guidance style -->
-        <div class="quiz-step" data-step="15">
-          <h2>When it comes to guidance, what tends to click best for you?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option"><input type="radio" name="guidance_style" value="quick_steps" required /><span>Quick, simple steps</span></label>
-            <label class="quiz-option"><input type="radio" name="guidance_style" value="calm_reassuring" required /><span>Calm, reassuring support</span></label>
-            <label class="quiz-option"><input type="radio" name="guidance_style" value="science_detail" required /><span>Clear science explanations</span></label>
-            <label class="quiz-option"><input type="radio" name="guidance_style" value="visual" required /><span>Visual guides or diagrams</span></label>
-            <label class="quiz-option"><input type="radio" name="guidance_style" value="motivational" required /><span>Motivational boosts</span></label>
-          </div>
-        </div>
-
-        <!-- STEP 16: Readiness -->
-        <div class="quiz-step" data-step="16">
-          <h2>How soon would personalised results be helpful for you?</h2>
-          <div class="quiz-options">
-            <label class="quiz-option"><input type="radio" name="readiness" value="this_week" required /><span>This week</span></label>
-            <label class="quiz-option"><input type="radio" name="readiness" value="this_month" required /><span>This month</span></label>
-            <label class="quiz-option"><input type="radio" name="readiness" value="later" required /><span>Later</span></label>
-            <label class="quiz-option"><input type="radio" name="readiness" value="exploring" required /><span>I’m just exploring</span></label>
-          </div>
-        </div>
-
-        <div class="quiz-buttons">
-          <button type="button" class="btn-secondary" id="quiz-prev">Back</button>
-          <button type="button" class="btn-primary" id="quiz-next">Next</button>
-        </div>
-      </form>
-
-      <div id="quiz-thankyou">
-        <h2>We’re analysing your answers</h2>
-        <p>We’ll send your personalised insights to your inbox shortly.</p>
-        <p>On the next screen, we’ll show you the best starting test and collection method based on your answers.</p>
-        <a href="checkout.html" class="btn-primary" style="margin-top:14px; display:inline-flex; padding:10px 18px; border-radius:999px; text-decoration:none;">Continue to checkout</a>
+      <div class="logo-bottom-left">
+        <img src="images/logo.png" alt="Meterbolic Logo">
       </div>
     </div>
-  </main>
 
-  <script src="js/quiz.js"></script>
+    <!-- RIGHT: order-summary style card, reused but for recommendations -->
+    <div class="checkout-right">
+      <div class="order-summary">
+        <img src="images/mailbox-leaf.png" alt="Meterbolic Test Kit" class="product-image">
+        <div class="order-details">
+          <h3>Your personalised suggestion</h3>
+          <div id="quizSummaryText" class="selected-info">
+            <p>Answer the questions and we’ll recommend the best starting test and collection method for you.</p>
+          </div>
+
+          <div id="quizRecommendation" class="selected-method" style="display:none;">
+            <div class="method-selected">
+              <h4 id="recommendedProductName"></h4>
+              <p id="recommendedProductDesc" style="margin-bottom:4px;"></p>
+              <p><strong>Collection method:</strong> <span id="recommendedCollection"></span></p>
+            </div>
+          </div>
+
+          <div id="quizUrgency" class="total-price" style="display:none;">
+            <div class="total-selected">
+              <h4>Suggested timing</h4>
+              <div class="price" id="recommendedTiming"></div>
+            </div>
+          </div>
+
+          <div class="delivery-notice">
+          </div>
+
+          <div class="stripe-notice" style="display:none;">
+            <!-- No Stripe here – this is just for visual alignment -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="js/quiz.js"></script>
 </body>
 </html>
